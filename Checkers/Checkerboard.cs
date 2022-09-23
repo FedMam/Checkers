@@ -10,11 +10,6 @@ namespace Checkers;
 public class Checkerboard {
     public int Size { get; init; } // board: Size x Size (10 for international checkers,
                                   // 8 for English and Russian draughts).
-    public Player PlayerToMove { get; set; }
-    // GameState is defined in GameMechanics.cs
-    public GameState GameState { get; set; }
-    // Number of king-only moves in a row (when it reaches 25, the game is a draw).
-    public int DrawMoves { get; set; }
 
     private Square[,] board; // that's where the board will be stored.
 
@@ -37,25 +32,13 @@ public class Checkerboard {
                 else board[x, y] = Square.Empty;
             }
         }
-        // Set other properties
-        PlayerToMove = Player.White;
-        GameState = GameState.InProcess;
-        DrawMoves = 0;
-        lastMovePoints = new List<CellPos>();
     }
     
     // Private constructor that creates an instance of the board
-    // and allows to manually set all its parameters rather than
-    // setting up the board automatically.
+    // from another board.
     // Used only for method Copy().
-    private Checkerboard(int size, Square[,] _board, Player playerToMove, GameState state, 
-        int drawMoves, List<CellPos> lMP) {
+    public Checkerboard(int size, Square[,] _board) {
         Size = size;
-        PlayerToMove = playerToMove;
-        GameState = state;
-        DrawMoves = drawMoves;
-        lastMovePoints = new List<CellPos>();
-        lastMovePoints.AddRange(lMP);
         
         this.board = new Square[size, size];
         for (int x = 0; x < size; x++)
@@ -71,18 +54,13 @@ public class Checkerboard {
         get => board[x, y];
         set => board[x, y] = value;
     }
-    
-    // A list of points where the piece landed during last move.
-    // This is used for the output.
-    private List<CellPos> lastMovePoints;
-    public List<CellPos> LastMovePoints => lastMovePoints;
 
     public List<Tuple<CellPos, Square>> RemoveCapturedPieces() {
         List<Tuple<CellPos, Square>> capturedPieces = new List<Tuple<CellPos, Square>>();
         for (int x = 0; x < Size; x++) {
             for (int y = 0; y < Size; y++) {
                 // If the piece standing on [x, y] was captured...
-                if (Math.Abs((int)board[x, y]) == 3) {
+                if (board[x, y] == Square.BlackCaptured || board[x, y] == Square.WhiteCaptured) {
                     // ...add it and its position to the list and remove it from the board
                     capturedPieces.Add(new Tuple<CellPos, Square>(new CellPos(x, y),
                         board[x, y]));
@@ -93,15 +71,9 @@ public class Checkerboard {
         // Returning the list of all captured & removed pieces
         // may be needed for the output.
         return capturedPieces;
-    } 
-    
-    public void NextMove() {
-        PlayerToMove = PlayerToMove == Player.White ? Player.Black : Player.White;
-        lastMovePoints.Clear();
     }
 
-    public Checkerboard Copy() => new Checkerboard(Size, board, PlayerToMove,
-        GameState, DrawMoves, lastMovePoints);
+    public Checkerboard Copy() => new Checkerboard(Size, board);
 
     public void ExecuteStep(Step step) {
         board[step.FinishX, step.FinishY] = board[step.StartX, step.StartY];
@@ -109,7 +81,6 @@ public class Checkerboard {
         if (step.CaptureX != -1 && step.CaptureY != -1)
             board[step.CaptureX, step.CaptureY] = board[step.CaptureX, step.CaptureY] > 0?
                     Square.WhiteCaptured : Square.BlackCaptured;
-        lastMovePoints.Add(new CellPos(step.StartX, step.StartY));
     }
 }
 

@@ -27,32 +27,62 @@ public static class GameMechanics {
     // Determines whether the coordinates are greater than or equal to 0
     // and less than the size of the board.
     // This helps to avoid IndexOutOfRangeException.
-    private static bool Correct(Checkerboard board, int x, int y) {
+    public static bool Correct(Checkerboard board, int x, int y) {
         return x >= 0 && y >= 0 && x < board.Size && y < board.Size;
     }
 
     // Determines whether the two squares have uncaptured pieces
     // of opposite colors. This can tell us if one can capture
     // another or not.
-    private static bool AreEnemies(Square a, Square b) {
+    public static bool AreEnemies(Square a, Square b) {
         // If piece A is an uncaptured piece (man or king)...
-        if (Math.Abs((int)a) == 1 || Math.Abs((int)a) == 2)
+        if (IsMan(a) || IsKing(a))
             // If piece B is an uncaptured piece...
-            if (Math.Abs((int)b) == 1 || Math.Abs((int)b) == 2)
+            if (IsMan(b) || IsKing(b))
                 // If the pieces are of opposite colors...
                 if ((int)a > 0 != (int)b > 0)
                     return true;
         return false;
     }
+    
+    // Does the same as AreEnemies, but returns true is the pieces
+    // are of the same color.
+    public static bool AreAllies(Square a, Square b) {
+        // If piece A is an uncaptured piece (man or king)...
+        if (IsMan(a) || IsKing(a))
+            // If piece B is an uncaptured piece...
+            if (IsMan(b) || IsKing(b))
+                // If the pieces are of the same colors...
+                if ((int)a > 0 == (int)b > 0)
+                    return true;
+        return false;
+    }
+
+    public static bool IsMan(Square sq) => sq == Square.WhiteMan || sq == Square.BlackMan;
+    public static bool IsKing(Square sq) => sq == Square.WhiteKing || sq == Square.BlackKing;
+
+    // Determines which player a piece belongs to.
+    public static Player? Side(Square sq) {
+        switch (sq) {
+            case Square.WhiteMan:
+            case Square.WhiteKing:
+                return Player.White;
+            case Square.BlackMan:
+            case Square.BlackKing:
+                return Player.Black;
+            default:
+                return null;
+        }
+    }
 
     // Returns all possible moves from a position.
-    public static Move[] GetAllMoves(Checkerboard board) {
+    public static Move[] GetAllMoves(Checkerboard board, Player playerToMove) {
         List<Move> moves = new List<Move>();
 
         for (int x = 0; x < board.Size; x++) {
             for (int y = 0; y < board.Size; y++) {
                 // If the piece is a man of the player who is to move...
-                if (board[x, y] == (board.PlayerToMove ==
+                if (board[x, y] == (playerToMove ==
                                     Player.White
                         ? Square.WhiteMan
                         : Square.BlackMan)) {
@@ -63,7 +93,7 @@ public static class GameMechanics {
                         // Standard move (one square diagonally)
                         // dir: the direction for the move
                         // (men of different colours move in different directions)
-                        int dir = board.PlayerToMove == Player.White ? 1 : -1;
+                        int dir = playerToMove == Player.White ? 1 : -1;
                         if (Correct(board, x - 1, y + dir) && board[x - 1, y + dir] == Square.Empty)
                             moves.Add(new Move(new Step(x, y, x - 1, y + dir)));
                         if (Correct(board, x + 1, y + dir) && board[x + 1, y + dir] == Square.Empty)
@@ -71,7 +101,7 @@ public static class GameMechanics {
                     }
                 }
                 // If it is a king of that player...
-                if (board[x, y] == (board.PlayerToMove ==
+                if (board[x, y] == (playerToMove ==
                                     Player.White
                         ? Square.WhiteKing
                         : Square.BlackKing)) {
@@ -225,47 +255,6 @@ public static class GameMechanics {
         }
 
         return canContinue;
-    }
-
-    public static GameState GetGameState(Checkerboard board) {
-        int whiteMenCount = 0, whiteKingsCount = 0;
-        int blackMenCount = 0, blackKingsCount = 0;
-        for (int x = 0; x < board.Size; x++) {
-            for (int y = 0; y < board.Size; y++) {
-                switch (board[x, y]) {
-                    case Square.WhiteMan:
-                        whiteMenCount++;
-                        break;
-                    case Square.BlackMan:
-                        blackMenCount++;
-                        break;
-                    case Square.WhiteKing:
-                        whiteKingsCount++;
-                        break;
-                    case Square.BlackKing:
-                        blackKingsCount++;
-                        break;
-                }
-            }
-        }
-        
-        // One player has no pieces left
-        if (whiteMenCount + whiteKingsCount == 0) return GameState.BlackWon;
-        if (blackMenCount + blackKingsCount == 0) return GameState.WhiteWon;
-
-        // 25 king-only moves
-        if (board.DrawMoves >= 25) return GameState.Draw;
-        
-        // Two kings only
-        if (whiteMenCount == 0 && blackMenCount == 0 &&
-            whiteKingsCount == 1 && blackKingsCount == 1)
-            return GameState.Draw;
-        
-        // There are more complicated rules
-        // that determine if the game is a draw,
-        // but maybe they won't be implemented there.
-
-        return GameState.InProcess;
     }
 }
 

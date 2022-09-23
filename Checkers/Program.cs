@@ -8,13 +8,33 @@ namespace Checkers {
 
         // Will be removed soon
         public static void Main(String[] args) {
+            Random rand = new Random();
             
             Console.WriteLine("Welcome to CHECKERS!!!");
+            Console.Write("Select mode: \n> 1: 1 player game\n> 2: 2 player game\nEnter a digit: ");
+            string? mode = Console.ReadLine();
+            bool _2playerGame = mode == "2";
+
+            Player player = Player.White;
+
+            if (!_2playerGame) {
+                Console.Write("Select your color (w/b): ");
+                string? color = Console.ReadLine();
+
+                if (color == "b") player = Player.Black;
+                else if (color == "w") player = Player.White;
+                else player = (Player)rand.Next(1, 3);
+            }
+
+            CheckersAI computer = new CheckersAI(4, 25);
+
             Console.WriteLine("--------");
             Console.WriteLine("Game started");
+            if (!_2playerGame)
+                Console.WriteLine("You play as {0}", player);
             Thread.Sleep(2000);
 
-            // If false, then the moving player is currently choosing a piece to move.
+            // If false, then the player is currently choosing a piece to move.
             // Otherwise they are choosing a move for that piece.
             bool pieceSelected = false;
             CellPos selectedPos = new CellPos(-1, -1);
@@ -22,138 +42,157 @@ namespace Checkers {
             List<Move> selectedPieceMoves = new List<Move>();
             Game game = new Game(new Checkerboard(10, 4)); // International checkers 
             while (game.GameState == GameState.InProcess) {
-                Console.Clear();
-                Console.WriteLine("{0} to move", game.PlayerToMove);
-                if (!pieceSelected) {
-                    DisplayBoard(game.Board, game.PlayerToMove, 
-                        new CellPos(-1, -1), new List<Move>(), 0,
-                        game.LastMovePoints);
-                    
-                    if (game.GameState != GameState.InProcess) break;
-                    
-                    // Select a cell with a piece.
-                    // The user should type a letter and a number, like in chess.
-                    // Example: a1, e4, c5.
-                    Console.WriteLine("Select your piece.");
-                    Console.Write("Type a cell's notation (letter-number): ");
-                    String? cellNotation = Console.ReadLine();
-                    CellPos cellPos = FromNotation(cellNotation);
-                    
-                    // If we got incorrect coordinates, ask the player to try again
-                    while (cellPos.Item1 == -1 || cellPos.Item2 == -1 ||
-                           !GameMechanics.Correct(game.Board, cellPos.Item1, cellPos.Item2) ||
-                           GameMechanics.Side(game.Board[cellPos.Item1, cellPos.Item2]) != game.PlayerToMove) {
-                        Console.WriteLine("Invalid, please try again!");
-                        Console.Write("Type a cell's notation (letter-number): ");
-                        cellNotation = Console.ReadLine();
-                        cellPos = FromNotation(cellNotation);
-                    }
+                // Player's turn
+                if (game.PlayerToMove == player || _2playerGame) {
+                    Console.Clear();
+                    Console.WriteLine("{0} to move", game.PlayerToMove);
+                    if (!pieceSelected) {
+                        DisplayBoard(game.Board, game.PlayerToMove,
+                            new CellPos(-1, -1), new List<Move>(), 0,
+                            game.LastMovePoints);
 
-                    selectedPos = cellPos;
-                    pieceSelected = true;
-                    Console.WriteLine("You've selected the piece at {0}", cellNotation);
-                    Thread.Sleep(500);
+                        if (game.GameState != GameState.InProcess) break;
+
+                        // Select a cell with a piece.
+                        // The user should type a letter and a number, like in chess.
+                        // Example: a1, e4, c5.
+                        Console.WriteLine("Select your piece.");
+                        Console.Write("Type a cell's notation (letter-number): ");
+                        String? cellNotation = Console.ReadLine();
+                        CellPos cellPos = FromNotation(cellNotation);
+
+                        // If we got incorrect coordinates, ask the player to try again
+                        while (cellPos.Item1 == -1 || cellPos.Item2 == -1 ||
+                               !GameMechanics.Correct(game.Board, cellPos.Item1, cellPos.Item2) ||
+                               GameMechanics.Side(game.Board[cellPos.Item1, cellPos.Item2]) != game.PlayerToMove) {
+                            Console.WriteLine("Invalid, please try again!");
+                            Console.Write("Type a cell's notation (letter-number): ");
+                            cellNotation = Console.ReadLine();
+                            cellPos = FromNotation(cellNotation);
+                        }
+
+                        selectedPos = cellPos;
+                        pieceSelected = true;
+                        Console.WriteLine("You've selected the piece at {0}", cellNotation);
+                        Thread.Sleep(500);
+                    }
+                    else {
+                        Console.Clear();
+                        Console.WriteLine("{0} to move", game.PlayerToMove);
+                        // A move is displayed on the board as a number or a letter.
+
+                        if (stepNumber == 0) {
+                            // Add only the moves for the selected piece to selectedPieceMoves.
+                            foreach (Move move in game.GetAllMoves()) {
+                                if (move[0].StartX == selectedPos.Item1 &&
+                                    move[0].StartY == selectedPos.Item2)
+                                    selectedPieceMoves.Add(move);
+                            }
+
+                            if (selectedPieceMoves.Count == 0) {
+                                DisplayBoard(game.Board, game.PlayerToMove,
+                                    selectedPos, new List<Move>(), 0, game.LastMovePoints);
+                                Console.WriteLine("This piece has no moves!");
+                                Console.WriteLine("Choose another piece");
+                                Thread.Sleep(1000);
+                                pieceSelected = false;
+                                continue;
+                            }
+                        }
+
+                        DisplayBoard(game.Board, game.PlayerToMove,
+                            selectedPos, selectedPieceMoves, stepNumber, game.LastMovePoints);
+
+                        if (game.GameState != GameState.InProcess) break;
+
+                        Console.WriteLine(stepNumber == 0
+                            ? "Select your move or type \"cancel\" to cancel."
+                            : "Select your move.");
+
+                        int moveNumber = -1;
+                        while (moveNumber < 0 || moveNumber >= selectedPieceMoves.Count) {
+                            Console.Write("Enter one of the numbers and letters shown on the board: ");
+                            string? moveDigit = Console.ReadLine();
+                            while (string.IsNullOrEmpty(moveDigit) || moveDigit.Length != 1) {
+
+                                if (moveDigit == "cancel" && stepNumber == 0) {
+                                    pieceSelected = false;
+                                    selectedPieceMoves.Clear();
+                                    break;
+                                }
+
+                                Console.WriteLine("Incorrect, please try again!");
+                                Console.Write("Enter one of the numbers and letters shown on the board: ");
+                                moveDigit = Console.ReadLine();
+                            }
+
+                            if (!pieceSelected)
+                                break;
+
+                            if (moveDigit[0] >= '0' && moveDigit[0] <= '9') moveNumber = moveDigit[0] - '0';
+                            else moveNumber = moveDigit[0] - 'A' + 10;
+                            if (moveNumber < 0 || moveNumber >= selectedPieceMoves.Count)
+                                Console.WriteLine("Incorrect, please try again!");
+                        }
+
+                        if (!pieceSelected)
+                            continue;
+
+                        if (stepNumber == 0)
+                            game.ClearMovePoints();
+
+                        Move selectedMove = selectedPieceMoves[moveNumber];
+                        game.ExecuteStep(selectedMove[stepNumber]);
+                        // Remove all moves that don't contain
+                        // the step we just executed
+                        int moveCounter = 0;
+                        while (moveCounter < selectedPieceMoves.Count) {
+                            if (selectedPieceMoves[moveCounter][stepNumber].FinishX !=
+                                selectedMove[stepNumber].FinishX ||
+                                selectedPieceMoves[moveCounter][stepNumber].FinishY !=
+                                selectedMove[stepNumber].FinishY)
+                                selectedPieceMoves.RemoveAt(moveCounter);
+                            else moveCounter++;
+                        }
+
+                        // If the move is a king move, increment DrawMoves
+                        if (selectedMove.StepCount == 1 &&
+                            selectedMove[0].CaptureX == -1 &&
+                            selectedMove[0].CaptureY == -1 &&
+                            GameMechanics.IsKing(game.Board[selectedMove[0].FinishX,
+                                selectedMove[0].FinishY]))
+                            game.Board.DrawMoves++;
+                        else game.Board.DrawMoves = 0;
+
+                        stepNumber++;
+                        if (stepNumber == selectedMove.StepCount) {
+                            // game.ClearMovePoints();
+                            game.NextMove();
+                            pieceSelected = false;
+                            stepNumber = 0;
+                            selectedPieceMoves.Clear();
+                            selectedPos = new CellPos(-1, -1);
+                        }
+                    }
                 }
+                // Computer's turn
                 else {
                     Console.Clear();
                     Console.WriteLine("{0} to move", game.PlayerToMove);
-                    // A move is displayed on the board as a number or a letter.
-                    
-                    if (stepNumber == 0) {
-                        // Add only the moves for the selected piece to selectedPieceMoves.
-                        foreach (Move move in game.GetAllMoves()) {
-                            if (move[0].StartX == selectedPos.Item1 &&
-                                move[0].StartY == selectedPos.Item2)
-                                selectedPieceMoves.Add(move);
-                        }
+                    DisplayBoard(game.Board, player, new CellPos(-1, -1), new List<Move>(),
+                        0, game.LastMovePoints);
+                    Console.WriteLine("Computer is thinking...");
+                    // Thread.Sleep(1000);
 
-                        if (selectedPieceMoves.Count == 0) {
-                            DisplayBoard(game.Board, game.PlayerToMove,
-                                selectedPos, new List<Move>(), 0, game.LastMovePoints);
-                            Console.WriteLine("This piece has no moves!");
-                            Console.WriteLine("Choose another piece");
-                            Thread.Sleep(1000);
-                            pieceSelected = false;
-                            continue;
-                        }
-                    }
-                    
-                    DisplayBoard(game.Board, game.PlayerToMove,
-                        selectedPos, selectedPieceMoves, stepNumber, game.LastMovePoints);
-                    
-                    if (game.GameState != GameState.InProcess) break;
-                    
-                    if (stepNumber == 0)
-                        Console.WriteLine("Select your move or type \"cancel\" to cancel.");
-                    else Console.WriteLine("Select your move.");
-                    
-                    int moveNumber = -1;
-                    string? moveDigit;
-                    while (moveNumber < 0 || moveNumber >= selectedPieceMoves.Count) {
-                        Console.Write("Enter one of the numbers and letters shown on the board: ");
-                        moveDigit = Console.ReadLine();
-                        while (string.IsNullOrEmpty(moveDigit) || moveDigit.Length != 1) {
-                            
-                            if (moveDigit == "cancel" && stepNumber == 0) {
-                                pieceSelected = false;
-                                selectedPieceMoves.Clear();
-                                break;
-                            }
-                            
-                            Console.WriteLine("Incorrect, please try again!");
-                            Console.Write("Enter one of the numbers and letters shown on the board: ");
-                            moveDigit = Console.ReadLine();
-                        }
-
-                        if (!pieceSelected) 
-                            break;
-                        
-                        if (moveDigit[0] >= '0' && moveDigit[0] <= '9') moveNumber = moveDigit[0] - '0';
-                        else moveNumber = moveDigit[0] - 'A' + 10;
-                        if (moveNumber < 0 || moveNumber >= selectedPieceMoves.Count)
-                            Console.WriteLine("Incorrect, please try again!");
-                    }
-                    
-                    if (!pieceSelected)
-                        continue;
-
-                    if (stepNumber == 0)
-                        game.ClearMovePoints();
-                    
-                    Move selectedMove = selectedPieceMoves[moveNumber];
-                    game.ExecuteStep(selectedMove[stepNumber]);
-                    // Remove all moves that don't contain
-                    // the step we just executed
-                    int moveCounter = 0;
-                    while (moveCounter < selectedPieceMoves.Count) {
-                        if (selectedPieceMoves[moveCounter][stepNumber].FinishX !=
-                            selectedMove[stepNumber].FinishX ||
-                            selectedPieceMoves[moveCounter][stepNumber].FinishY !=
-                            selectedMove[stepNumber].FinishY)
-                            selectedPieceMoves.RemoveAt(moveCounter);
-                        else moveCounter++;
-                    }
-                    
-                    // If the move is a king move, increment DrawMoves
-                    if (selectedMove.StepCount == 1 &&
-                        selectedMove[0].CaptureX == -1 &&
-                        selectedMove[1].CaptureY == -1 &&
-                        GameMechanics.IsKing(game.Board[selectedMove[0].FinishX,
-                            selectedMove[1].FinishY]))
-                        game.DrawMoves++;
-
-                    stepNumber++;
-                    if (stepNumber == selectedMove.StepCount) {
-                        // game.ClearMovePoints();
-                        game.NextMove();
-                        pieceSelected = false;
-                        stepNumber = 0;
-                        selectedPieceMoves.Clear();
-                        selectedPos = new CellPos(-1, -1);
-                    }
+                    game.ClearMovePoints();
+                    Move move = computer.ChooseBestMove(game.Board, game.PlayerToMove);
+                    game.ExecuteMove(move);
                 }
             }
 
+            DisplayBoard(game.Board, player, new CellPos(-1, -1),
+                new List<Move>(), 0, game.LastMovePoints);
+            
             switch (game.GameState) {
                 case GameState.Draw:
                     Console.WriteLine("The game is a draw!");

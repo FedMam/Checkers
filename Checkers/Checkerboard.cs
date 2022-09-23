@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using CellPos = System.Tuple<int, int>; // position on the board
 
@@ -12,12 +13,16 @@ public class Checkerboard {
                                   // 8 for English and Russian draughts).
 
     private Square[,] board; // that's where the board will be stored.
+    
+    // Number of king-only moves in a row (when it reaches 25, the game is a draw).
+    public int DrawMoves { get; set; }
 
     // rowsFill: how many rows to fill with Checkers pieces
     // (4 for international checkers, 3 for English/Russian draughts).
     public Checkerboard(int size, int rowsFill) {
         Size = size;
         board = new Square[size, size];
+        DrawMoves = 0;
         // Set up the board.
         // We fill the first [rowsFill] rows from White's side with white pieces
         // and from Black's side with black pieces.
@@ -37,9 +42,9 @@ public class Checkerboard {
     // Private constructor that creates an instance of the board
     // from another board.
     // Used only for method Copy().
-    public Checkerboard(int size, Square[,] _board) {
+    public Checkerboard(int size, Square[,] _board, int drawMoves) {
         Size = size;
-        
+        DrawMoves = 0;
         this.board = new Square[size, size];
         for (int x = 0; x < size; x++)
         for (int y = 0; y < size; y++)
@@ -73,7 +78,7 @@ public class Checkerboard {
         return capturedPieces;
     }
 
-    public Checkerboard Copy() => new Checkerboard(Size, board);
+    public Checkerboard Copy() => new Checkerboard(Size, board, DrawMoves);
 
     public void ExecuteStep(Step step) {
         board[step.FinishX, step.FinishY] = board[step.StartX, step.StartY];
@@ -81,6 +86,37 @@ public class Checkerboard {
         if (step.CaptureX != -1 && step.CaptureY != -1)
             board[step.CaptureX, step.CaptureY] = board[step.CaptureX, step.CaptureY] > 0?
                     Square.WhiteCaptured : Square.BlackCaptured;
+    }
+
+    // This is used for the AI
+    public void ExecuteMove(Move move) {
+        if (move.StepCount == 0) return;
+        for (int i = 0; i < move.StepCount; i++) {
+            ExecuteStep(move[i]);
+        }
+        // Crowning
+        Crown();
+        
+        /* Step lastStep = move[move.StepCount - 1];
+        if (board[lastStep.FinishX, lastStep.FinishY] == Square.WhiteMan)
+            if (lastStep.FinishY == Size - 1)
+                board[lastStep.FinishX, lastStep.FinishY] = Square.WhiteKing;
+        
+        if (board[lastStep.FinishX, lastStep.FinishY] == Square.BlackMan)
+            if (lastStep.FinishY == 0)
+                board[lastStep.FinishX, lastStep.FinishY] = Square.BlackKing; */
+
+        RemoveCapturedPieces();
+    }
+
+    // Crown the pieces which landed onto the last line (turn them into kings)
+    public void Crown() {
+        for (int x = 0; x < Size; x++) {
+            if (board[x, Size - 1] == Square.WhiteMan)
+                board[x, Size - 1] = Square.WhiteKing;
+            if (board[x, 0] == Square.BlackMan)
+                board[x, 0] = Square.BlackKing;
+        }
     }
 }
 

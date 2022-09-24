@@ -26,7 +26,7 @@ namespace Checkers {
                 else player = (Player)rand.Next(1, 3);
             }
 
-            CheckersAI computer = new CheckersAI(4, 25);
+            CheckersAI computer = new CheckersAI(4, 50, 5, 2F);
 
             Console.WriteLine("--------");
             Console.WriteLine("Game started");
@@ -50,7 +50,8 @@ namespace Checkers {
                         DisplayBoard(game.Board, game.PlayerToMove,
                             new CellPos(-1, -1), new List<Move>(), 0,
                             game.LastMovePoints);
-
+                        
+                        game.DetermineGameState();
                         if (game.GameState != GameState.InProcess) break;
 
                         // Select a cell with a piece.
@@ -103,6 +104,7 @@ namespace Checkers {
                         DisplayBoard(game.Board, game.PlayerToMove,
                             selectedPos, selectedPieceMoves, stepNumber, game.LastMovePoints);
 
+                        game.DetermineGameState();
                         if (game.GameState != GameState.InProcess) break;
 
                         Console.WriteLine(stepNumber == 0
@@ -181,11 +183,15 @@ namespace Checkers {
                     Console.WriteLine("{0} to move", game.PlayerToMove);
                     DisplayBoard(game.Board, player, new CellPos(-1, -1), new List<Move>(),
                         0, game.LastMovePoints);
+                    
+                    game.DetermineGameState();
+                    if (game.GameState != GameState.InProcess) break;
+                    
                     Console.WriteLine("Computer is thinking...");
                     // Thread.Sleep(1000);
 
                     game.ClearMovePoints();
-                    Move move = computer.ChooseBestMove(game.Board, game.PlayerToMove);
+                    Move move = computer.ChooseBestMove(game.Board);
                     game.ExecuteMove(move);
                 }
             }
@@ -209,24 +215,22 @@ namespace Checkers {
         }
 
         // Displays the board in the console.
-        public static void DisplayBoard(Checkerboard board, Player playerToMove,
+        private static void DisplayBoard(Checkerboard board, Player playerSView,
             CellPos selected, List<Move> moves, int stepNumber, List<CellPos> lastMovePoints) {
             // This strange "for" statement displays board
             // from White's view or from the Black's view,
             // depending on which player is to move.
-            for (int y = playerToMove == Player.Black ? 0 : board.Size - 1;
-                 playerToMove == Player.Black ? y < board.Size : y >= 0; 
-                 y += playerToMove == Player.Black ? 1 : -1) {
+            for (int y = playerSView == Player.Black ? 0 : board.Size - 1;
+                 playerSView == Player.Black ? y < board.Size : y >= 0; 
+                 y += playerSView == Player.Black ? 1 : -1) {
                 
                 Console.ResetColor();
                 Console.Write("{0} ", (y + 1).ToString().PadLeft(2, ' '));
-                for (int x = playerToMove == Player.White ? 0 : board.Size - 1;
-                     playerToMove == Player.White ? x < board.Size : x >= 0;
-                     x += playerToMove == Player.White ? 1 : -1) {
+                for (int x = playerSView == Player.White ? 0 : board.Size - 1;
+                     playerSView == Player.White ? x < board.Size : x >= 0;
+                     x += playerSView == Player.White ? 1 : -1) {
                     
-                    if ((x + y) % 2 == 0)
-                        Console.BackgroundColor = ConsoleColor.Gray;
-                    else Console.BackgroundColor = ConsoleColor.White;
+                    Console.BackgroundColor = (x + y) % 2 == 0 ? ConsoleColor.Gray : ConsoleColor.White;
 
                     ConsoleColor whiteColor;
                     if (selected.Item1 == x && selected.Item2 == y)
@@ -304,14 +308,14 @@ namespace Checkers {
                 Console.WriteLine();
             }
             Console.ResetColor();
-            if (playerToMove == Player.White)
-                Console.WriteLine("    a  b  c  d  e  f  g  h  i  j");
-            else Console.WriteLine("    j  i  h  g  f  e  d  c  b  a");
+            Console.WriteLine(playerSView == Player.White
+                ? "    a  b  c  d  e  f  g  h  i  j"
+                : "    j  i  h  g  f  e  d  c  b  a");
         }
 
         // Function that converts letter-digit notation (similar to chess notation)
         // into position on the board.
-        public static CellPos FromNotation(String? notation) {
+        private static CellPos FromNotation(String? notation) {
             if (string.IsNullOrEmpty(notation) ||
                 notation[0] < 'a' || notation[0] > 'j' ||
                 notation.Length > 3) return new CellPos(-1, -1);
@@ -347,4 +351,6 @@ namespace Checkers {
                 
         */
     }
+    
+    
 }

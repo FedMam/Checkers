@@ -7,13 +7,13 @@ public static partial class GameMechanics {
     // This large function was moved to a separate file.
     
     // Returns all possible moves from a position.
-    public static Move[] GetAllMoves(Checkerboard board, Player playerToMove) {
+    public static Move[] GetAllMoves(Checkerboard board) {
         List<Move> moves = new List<Move>();
 
         for (int x = 0; x < board.Size; x++) {
             for (int y = 0; y < board.Size; y++) {
                 // If the piece is a man of the player who is to move...
-                if (board[x, y] == (playerToMove ==
+                if (board[x, y] == (board.PlayerToMove ==
                                     Player.White
                         ? Square.WhiteMan
                         : Square.BlackMan)) {
@@ -24,7 +24,7 @@ public static partial class GameMechanics {
                         // Standard move (one square diagonally)
                         // dir: the direction for the move
                         // (men of different colours move in different directions)
-                        int dir = playerToMove == Player.White ? 1 : -1;
+                        int dir = board.PlayerToMove == Player.White ? 1 : -1;
                         if (Correct(board, x - 1, y + dir) && board[x - 1, y + dir] == Square.Empty)
                             moves.Add(new Move(new Step(x, y, x - 1, y + dir)));
                         if (Correct(board, x + 1, y + dir) && board[x + 1, y + dir] == Square.Empty)
@@ -32,7 +32,7 @@ public static partial class GameMechanics {
                     }
                 }
                 // If it is a king of that player...
-                if (board[x, y] == (playerToMove ==
+                if (board[x, y] == (board.PlayerToMove ==
                                     Player.White
                         ? Square.WhiteKing
                         : Square.BlackKing)) {

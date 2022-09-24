@@ -1,5 +1,4 @@
 using System;
-using System.Buffers.Binary;
 using System.Collections.Generic;
 using CellPos = System.Tuple<int, int>; // position on the board
 
@@ -13,6 +12,8 @@ public class Checkerboard {
                                   // 8 for English and Russian draughts).
 
     private Square[,] board; // that's where the board will be stored.
+    
+    public Player PlayerToMove { get; set; }
     
     // Number of king-only moves in a row (when it reaches 25, the game is a draw).
     public int DrawMoves { get; set; }
@@ -42,13 +43,57 @@ public class Checkerboard {
     // Private constructor that creates an instance of the board
     // from another board.
     // Used only for method Copy().
-    public Checkerboard(int size, Square[,] _board, int drawMoves) {
+    private Checkerboard(int size, Player playerToMove, Square[,] position, int drawMoves) {
         Size = size;
         DrawMoves = 0;
+        PlayerToMove = playerToMove;
         this.board = new Square[size, size];
         for (int x = 0; x < size; x++)
         for (int y = 0; y < size; y++)
-            this.board[x, y] = _board[x, y];
+            this.board[x, y] = position[x, y];
+    }
+    
+    // This is used only for testing.
+    // Input format:
+    // ++O+ O - white man
+    // +W++ @ - black man
+    // ++@+ W - white king
+    // +#++ # - black king
+    // + - empty square; '/' after each line
+    // Note that the last line for White is first in the string.
+    // Example input (4x4 board): "++O+/+W++/++@+/+#++", where ++O+ is the last line
+    // (kings row) for White.
+
+    public Checkerboard FromString(int size, String position, Player playerToMove, int drawMoves = 0) {
+        Checkerboard board = new Checkerboard(size, playerToMove,
+            new Square[size, size], drawMoves);
+        String[] lines = position.Split("/");
+        for (int y = size - 1; y >= 0; y--) {
+            for (int x = 0; x < size; x++) {
+                switch (lines[size - 1 - y][x]) {
+                    case '+': board[x, y] = Square.Empty; break;
+                    case 'O': board[x, y] = Square.WhiteMan; break;
+                    case '@': board[x, y] = Square.BlackMan; break;
+                    case 'W': board[x, y] = Square.WhiteKing; break;
+                    case '#': board[x, y] = Square.BlackKing; break;
+                }
+            }
+        }
+        return board;
+    }
+
+    // Copy the position from another board.
+    // Its size should be equal to to that of the board we're copying to.
+    public bool CopyPosition(Checkerboard anotherBoard) {
+        if (anotherBoard.Size != Size) return false;
+        PlayerToMove = anotherBoard.PlayerToMove;
+        DrawMoves = anotherBoard.DrawMoves;
+        for (int x = 0; x < Size; x++) {
+            for (int y = 0; y < Size; y++) {
+                board[x, y] = anotherBoard[x, y];
+            }
+        }
+        return true;
     }
 
     // X = 0 is the leftmost (from White's view) column.
@@ -78,7 +123,7 @@ public class Checkerboard {
         return capturedPieces;
     }
 
-    public Checkerboard Copy() => new Checkerboard(Size, board, DrawMoves);
+    public Checkerboard Copy() => new Checkerboard(Size, PlayerToMove, board, DrawMoves);
 
     public void ExecuteStep(Step step) {
         board[step.FinishX, step.FinishY] = board[step.StartX, step.StartY];
@@ -91,21 +136,16 @@ public class Checkerboard {
     // This is used for the AI
     public void ExecuteMove(Move move) {
         if (move.StepCount == 0) return;
+        if (GameMechanics.IsKing(board[move[0].StartX, move[0].StartY]) &&
+            move[0].CaptureX == -1 && move[0].CaptureY == -1)
+            DrawMoves++;
         for (int i = 0; i < move.StepCount; i++) {
             ExecuteStep(move[i]);
         }
         // Crowning
         Crown();
-        
-        /* Step lastStep = move[move.StepCount - 1];
-        if (board[lastStep.FinishX, lastStep.FinishY] == Square.WhiteMan)
-            if (lastStep.FinishY == Size - 1)
-                board[lastStep.FinishX, lastStep.FinishY] = Square.WhiteKing;
-        
-        if (board[lastStep.FinishX, lastStep.FinishY] == Square.BlackMan)
-            if (lastStep.FinishY == 0)
-                board[lastStep.FinishX, lastStep.FinishY] = Square.BlackKing; */
-
+        // Change the player who is to make the next move
+        PlayerToMove = PlayerToMove == Player.White ? Player.Black : Player.White;
         RemoveCapturedPieces();
     }
 
@@ -121,7 +161,7 @@ public class Checkerboard {
 }
 
 /// <summary>
-/// Struct describing a checkerboard square (possibly with a ⛀ ⛃ Checkers piece ⛁ ⛂).
+/// Enum describing a checkerboard square (possibly with a ⛀ ⛃ Checkers piece ⛁ ⛂).
 /// </summary>
 public enum Square {
     Empty = 0,

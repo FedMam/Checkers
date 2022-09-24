@@ -10,8 +10,11 @@ namespace Checkers;
 public class Game {
     private Checkerboard board;
     public Checkerboard Board { get => board; }
-    
-    public Player PlayerToMove { get; set; }
+
+    public Player PlayerToMove {
+        get => board.PlayerToMove;
+        set => board.PlayerToMove = value;
+    }
     
     // GameState is defined in GameMechanics.cs
     public GameState GameState { get; set; }
@@ -47,7 +50,7 @@ public class Game {
     }
 
     public Move[] GetAllMoves() {
-        Move[] moves = GameMechanics.GetAllMoves(board, PlayerToMove);
+        Move[] moves = GameMechanics.GetAllMoves(board);
         if (moves.Length == 0) {
             // Stalemate (the player cannot move and thus loses the game)
             GameState = PlayerToMove == Player.White ? GameState.BlackWon : GameState.WhiteWon;
@@ -63,8 +66,8 @@ public class Game {
         board.RemoveCapturedPieces();
     }
 
-    private void DetermineGameState() {
-        GameState = GameMechanics.DetermineGameState(board, PlayerToMove);
+    public void DetermineGameState() {
+        GameState = GameMechanics.DetermineGameState(board);
         if (GameState != GameState.InProcess)
             OnGameFinished(this, EventArgs.Empty);
     }

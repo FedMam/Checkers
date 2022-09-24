@@ -73,7 +73,7 @@ public static partial class GameMechanics {
         }
     }
 
-    public static GameState DetermineGameState(Checkerboard board, Player playerToMove) {
+    public static GameState DetermineGameState(Checkerboard board) {
         int whiteMenCount = 0, whiteKingsCount = 0;
         int blackMenCount = 0, blackKingsCount = 0;
         for (int x = 0; x < board.Size; x++) {

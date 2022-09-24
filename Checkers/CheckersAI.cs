@@ -1,3 +1,5 @@
+using System;
+
 namespace Checkers; 
 
 /// <summary>
@@ -79,27 +81,27 @@ public partial class CheckersAI {
         CalculateCombinations = combinations;
     }
 
-    public float Evaluate(Checkerboard board, Player playerToMove) {
-        GameState gameState = GameMechanics.DetermineGameState(board, playerToMove);
+    public float Evaluate(Checkerboard board, Player player) {
+        GameState gameState = GameMechanics.DetermineGameState(board);
         if (gameState != GameState.InProcess) {
             switch (gameState) {
                 case GameState.Draw: return 0;
                 case GameState.WhiteWon:
-                    return playerToMove == Player.White ? 100000000 : -100000000;
+                    return player == Player.White ? 100000000 : -100000000;
                 case GameState.BlackWon:
-                    return playerToMove == Player.Black ? 100000000 : -100000000;
+                    return player == Player.Black ? 100000000 : -100000000;
             }
         }
 
-        Player opponent = playerToMove == Player.White ? Player.Black : Player.White;
+        Player opponent = player == Player.White ? Player.Black : Player.White;
         
         float evaluation = 0;
         for (int x = 0; x < board.Size; x++) {
             for (int y = 0; y < board.Size; y++) {
                 if (GameMechanics.IsMan(board[x, y])) {
-                    if (GameMechanics.Side(board[x, y]) == playerToMove) {
+                    if (GameMechanics.Side(board[x, y]) == player) {
                         // We add points for our pieces...
-                        evaluation += EvaluatePiecePosition(board, playerToMove, x, y);
+                        evaluation += EvaluatePiecePosition(board, player, x, y);
                     }
                     else {
                         // ...and subtract points for enemy pieces.
@@ -107,7 +109,7 @@ public partial class CheckersAI {
                     }
                 }
                 else if (GameMechanics.IsKing(board[x, y])) {
-                    if (GameMechanics.Side(board[x, y]) == playerToMove)
+                    if (GameMechanics.Side(board[x, y]) == player)
                         evaluation += EvaluateKingPosition(board, x, y);
                     else evaluation -= EvaluateKingPosition(board, x, y) * aggr;
                 }
@@ -124,8 +126,8 @@ public partial class CheckersAI {
         
         // Secondly, we evaluate how close the men are to the last diagonal.
         if (player == Player.White)
-            evaluation += distToKingsRowCost * y;
-        else evaluation += distToKingsRowCost * (board.Size - 1 - y);
+            evaluation += distToKingsRowCost * Math.Max(0, y - board.Size + board.Size / 2 - 1);
+        else evaluation += distToKingsRowCost * Math.Max(0, board.Size / 2 - 2 - y);
         // Some points if a man is standing on the edge of the board
         // and thus is protected from being captured.
         if (x == 0 || x == board.Size - 1)

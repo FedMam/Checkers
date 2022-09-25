@@ -76,7 +76,7 @@ namespace Checkers {
                         "Jack is new to checkers, so can you teach him a little?",
                         1, 1400, 2F, 1.3F, false),
                     new AIDescription("Jenny", "Easy", 
-                        "Jenny has just starting playing, and she just wants to have a bit of fun.",
+                        "Jenny has just started playing, and she just wants to have a bit of fun.",
                         1, 800, 3F, 1, false),
                     new AIDescription("Stewart", "Easy", 
                         "Stewart thinks more pieces of the board = more chances to win!",
@@ -519,7 +519,7 @@ namespace Checkers {
             Console.Write(">>> ");
             string? theme = Console.ReadLine();
             int themeNum = -1;
-            while (themeNum == -1 && theme != "exit") {
+            while (theme != "exit") {
                 for (int i = 0; i < themes.Length; i++) {
                     if (theme == moveNames[2 * i + 1]) {
                         themeNum = i;

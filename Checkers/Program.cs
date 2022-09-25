@@ -53,7 +53,7 @@ namespace Checkers {
                     continue;
                 }
 
-                if (mode == 3) Settings(testBoard, ref symbols, ref colors);
+                if (mode == 3) Settings(testBoard);
                 if (mode == 4) Help();
                 if (mode == 5) About();
             }
@@ -127,9 +127,10 @@ namespace Checkers {
                     digit = Convert.ToInt32(Console.ReadLine()) - 1;
                     Console.WriteLine(AIs[digit].Description);
                     if (AIs[digit].Depth >= 4) {
-                        Console.Write("Continue or choose an easier one? (1/2)");
+                        Console.Write("Continue or play against an easier one? (1/2)");
                         if (Convert.ToInt32(Console.ReadLine()) != 1) {
                             digit = rand.Next(digit);
+                            Console.WriteLine("You play against {0}", AIs[digit].Name);
                             Console.WriteLine(AIs[digit].Description);
                         }
                     }
@@ -142,6 +143,7 @@ namespace Checkers {
                     computer = new CheckersAI(AIs[digit].Depth, AIs[digit].Accuracy,
                         AIs[digit].KingCost, AIs[digit].Aggressiveness,
                         AIs[digit].CalculateCombinations);
+                    Console.WriteLine("You play against {0}", AIs[digit].Name);
                     Console.WriteLine(AIs[digit].Description);
                 }
 
@@ -393,9 +395,7 @@ namespace Checkers {
             Console.ReadKey();
         }
 
-        private static void Settings(Checkerboard testBoard,
-            ref string[] symbols,
-            ref ConsoleColor[] colors) {
+        private static void Settings(Checkerboard testBoard) {
             Console.Clear();
             DisplayBoard(testBoard, Player.White);
             

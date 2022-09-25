@@ -5,8 +5,6 @@ namespace Checkers;
 // if it is a long capture.
 // After executed, the another player is to make their move.
 public readonly struct Move {
-    public int StartX { get; init; }
-    public int StartY { get; init; }
     public int StepCount { get => steps.Length; }
 
     private readonly Step[] steps;
@@ -21,16 +19,20 @@ public readonly struct Move {
         return true;
     }
 
+    public override int GetHashCode() {
+        int hashCode = 0;
+        foreach (Step step in steps) {
+            hashCode ^= step.GetHashCode();
+        }
+        return hashCode;
+    }
+
     public Move(Step[] steps) {
         this.steps = steps;
-        StartX = steps[0].StartX;
-        StartY = steps[0].StartY;
     }
 
     public Move(Step step) {
-        this.steps = new Step[] { step };
-        StartX = step.StartX;
-        StartY = step.StartY;
+        this.steps = new[] { step };
     }
 }
 

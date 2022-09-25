@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using CellPos = System.Tuple<int, int>; // position on the board
 
 namespace Checkers;
@@ -46,7 +45,7 @@ public class Checkerboard {
     // Used only for method Copy().
     private Checkerboard(int size, Player playerToMove, Square[,] position, int drawMoves) {
         Size = size;
-        DrawMoves = 0;
+        DrawMoves = drawMoves;
         PlayerToMove = playerToMove;
         this.board = new Square[size, size];
         for (int x = 0; x < size; x++)

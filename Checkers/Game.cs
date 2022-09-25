@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using CellPos = System.Tuple<int, int>; // position on the board
 

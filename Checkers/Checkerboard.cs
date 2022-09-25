@@ -20,9 +20,10 @@ public class Checkerboard {
 
     // rowsFill: how many rows to fill with Checkers pieces
     // (4 for international checkers, 3 for English/Russian draughts).
-    public Checkerboard(int size, int rowsFill) {
+    public Checkerboard(int size, int rowsFill, Player playerToMove = Player.White) {
         Size = size;
         board = new Square[size, size];
+        PlayerToMove = playerToMove;
         DrawMoves = 0;
         // Set up the board.
         // We fill the first [rowsFill] rows from White's side with white pieces
@@ -64,7 +65,7 @@ public class Checkerboard {
     // Example input (4x4 board): "++O+/+W++/++@+/+#++", where ++O+ is the last line
     // (kings row) for White.
 
-    public Checkerboard FromString(int size, String position, Player playerToMove, int drawMoves = 0) {
+    public static Checkerboard FromString(int size, String position, Player playerToMove, int drawMoves = 0) {
         Checkerboard board = new Checkerboard(size, playerToMove,
             new Square[size, size], drawMoves);
         String[] lines = position.Split("/");
@@ -76,6 +77,8 @@ public class Checkerboard {
                     case '@': board[x, y] = Square.BlackMan; break;
                     case 'W': board[x, y] = Square.WhiteKing; break;
                     case '#': board[x, y] = Square.BlackKing; break;
+                    case 'X': board[x, y] = Square.WhiteCaptured; break;
+                    case 'x': board[x, y] = Square.BlackCaptured; break;
                 }
             }
         }
@@ -105,22 +108,15 @@ public class Checkerboard {
         set => board[x, y] = value;
     }
 
-    public List<Tuple<CellPos, Square>> RemoveCapturedPieces() {
-        List<Tuple<CellPos, Square>> capturedPieces = new List<Tuple<CellPos, Square>>();
+    public void RemoveCapturedPieces() {
         for (int x = 0; x < Size; x++) {
             for (int y = 0; y < Size; y++) {
                 // If the piece standing on [x, y] was captured...
                 if (board[x, y] == Square.BlackCaptured || board[x, y] == Square.WhiteCaptured) {
-                    // ...add it and its position to the list and remove it from the board
-                    capturedPieces.Add(new Tuple<CellPos, Square>(new CellPos(x, y),
-                        board[x, y]));
                     board[x, y] = Square.Empty;
                 }
             }
         }
-        // Returning the list of all captured & removed pieces
-        // may be needed for the output.
-        return capturedPieces;
     }
 
     public Checkerboard Copy() => new Checkerboard(Size, PlayerToMove, board, DrawMoves);
@@ -136,9 +132,12 @@ public class Checkerboard {
     // This is used for the AI
     public void ExecuteMove(Move move) {
         if (move.StepCount == 0) return;
+        
         if (GameMechanics.IsKing(board[move[0].StartX, move[0].StartY]) &&
             move[0].CaptureX == -1 && move[0].CaptureY == -1)
             DrawMoves++;
+        else DrawMoves = 0;
+        
         for (int i = 0; i < move.StepCount; i++) {
             ExecuteStep(move[i]);
         }

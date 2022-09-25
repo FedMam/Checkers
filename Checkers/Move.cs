@@ -12,6 +12,15 @@ public readonly struct Move {
     private readonly Step[] steps;
     public Step this[int index] => steps[index];
 
+    public override bool Equals(object? obj) {
+        if (!(obj is Move)) return false;
+        if (((Move)obj).StepCount != StepCount) return false;
+        for (int i = 0; i < StepCount; i++)
+            if (!steps[i].Equals(((Move)obj)[i]))
+                return false;
+        return true;
+    }
+
     public Move(Step[] steps) {
         this.steps = steps;
         StartX = steps[0].StartX;

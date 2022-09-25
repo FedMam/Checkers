@@ -24,14 +24,11 @@ public class Game {
     private List<CellPos> lastMovePoints;
     public List<CellPos> LastMovePoints => lastMovePoints;
 
-    public event EventHandler<EventArgs> OnGameFinished; 
-
-    public Game(Checkerboard board, Player playerToMove = Player.White) {
+    public Game(Checkerboard board) {
         this.board = board;
-        PlayerToMove = playerToMove;
+        PlayerToMove = board.PlayerToMove;
         GameState = GameState.InProcess;
         lastMovePoints = new List<CellPos>();
-        OnGameFinished = (sender, args) => { };
     }
     
     public void ExecuteStep(Step step) {
@@ -54,11 +51,11 @@ public class Game {
         if (moves.Length == 0) {
             // Stalemate (the player cannot move and thus loses the game)
             GameState = PlayerToMove == Player.White ? GameState.BlackWon : GameState.WhiteWon;
-            OnGameFinished(this, EventArgs.Empty);
         }
         return moves;
     }
 
+    // Execute only after all steps
     public void NextMove() {
         board.Crown();
         DetermineGameState();
@@ -68,7 +65,5 @@ public class Game {
 
     public void DetermineGameState() {
         GameState = GameMechanics.DetermineGameState(board);
-        if (GameState != GameState.InProcess)
-            OnGameFinished(this, EventArgs.Empty);
     }
 }

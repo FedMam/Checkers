@@ -73,6 +73,8 @@ public static partial class GameMechanics {
         }
     }
 
+    // Note: This function does not determine game state if both players have pieces left,
+    // but one of them doesn't have moves left.
     public static GameState DetermineGameState(Checkerboard board) {
         int whiteMenCount = 0, whiteKingsCount = 0;
         int blackMenCount = 0, blackKingsCount = 0;

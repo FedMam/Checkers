@@ -31,7 +31,7 @@ public partial class CheckersAI {
             boardStack[0].ExecuteMove(moves[i]);
             movesStack.Clear();
             
-            marks[i] = Minimax(1, 0, -200000000, 200000000);
+            marks[i] = Minimax(0, 0, -200000000, 200000000);
         }
 
         // Choose the best mark of a move.

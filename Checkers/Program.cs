@@ -107,7 +107,7 @@ namespace Checkers {
                         4, 10),
                     new AIDescription("Craig", "Master", 
                         "WARNING! Craig will put pressure on your processor and " +
-                        "can waste hundreds of MBs of your RAM. Hovewer that\'s worth defeating you!",
+                        "can waste GBs of your RAM. Hovewer that\'s worth defeating you!",
                         5, 0.5F)
                 };
 

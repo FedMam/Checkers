@@ -4,25 +4,7 @@
   &lt;Assembly Path="/home/user/RiderProjects/pf-2022-checkers-FedMam-master/Checkers/packages/NUnit.3.5.0/lib/net45/nunit.framework.dll" /&gt;
 &lt;/AssemblyExplorer&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=4f2c98eb_002Dc8d3_002D48c4_002D8382_002Dbf205f0f5a1b/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="CheckerboardTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
-  &lt;TestAncestor&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.CheckerboardTests&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GameTests.NextMoveTest&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GameTests.LastMovePointsTest&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GameTests.ExecuteMoveTest&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GameMechanicsTests.CorrectTest&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GameMechanicsTests.HelperFunctionsTest&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GameMechanicsTests.DetermineGameStateTest&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.OtherTests.MoveEqualityTest&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GetAllMovesTests.StandardMovesTest&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GetAllMovesTests.KingMovesTest&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GetAllMovesTests.StandardMovesTestA&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GetAllMovesTests.StandardMovesTestB&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GetAllMovesTests.CanIgnoreCaptureTest&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GetAllMovesTests.CaptureFindingTestB&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.GetAllMovesTests&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.CheckersAITest.Puzzle&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::70A35E2D-4132-477D-8D39-08EDBA3082D1::net6.0::CheckersTests.CheckersAITest&lt;/TestId&gt;
-  &lt;/TestAncestor&gt;
+  &lt;Project Location="/home/user/RiderProjects/Checkers/CheckersTests" Presentation="&amp;lt;CheckersTests&amp;gt;" /&gt;
 &lt;/SessionState&gt;</s:String>
 	
 	

@@ -31,7 +31,7 @@ public partial class CheckersAI {
             boardStack[0].ExecuteMove(moves[i]);
             movesStack.Clear();
             
-            marks[i] = Minimax(0, 0, -200000000, 200000000);
+            marks[i] = Minimax(0, 0, -200000000, 200000000, board.PlayerToMove);
         }
 
         // Choose the best mark of a move.
@@ -65,7 +65,7 @@ public partial class CheckersAI {
         return bestMoves[bestMoveId];
     }
 
-    private float Minimax(int d, int boardNum, float alpha, float beta) {
+    private float Minimax(int d, int boardNum, float alpha, float beta, Player aISide) {
         if (boardNum >= movesStack.Count)
             movesStack.Add(GameMechanics.GetAllMoves(boardStack[boardNum]));
         else movesStack[boardNum] = GameMechanics.GetAllMoves(boardStack[boardNum]);
@@ -75,7 +75,7 @@ public partial class CheckersAI {
         }
 
         // If we have already reached the maximum depth...
-        if (d >= Depth) return Evaluate(boardStack[boardNum], Player.White);
+        if (d >= Depth) return Evaluate(boardStack[boardNum], aISide);
 
         float bestMark = boardStack[boardNum].PlayerToMove == Player.White ? -100000000 : 100000000;
 
@@ -99,7 +99,7 @@ public partial class CheckersAI {
                 else nextMoveDepth = d + 1;
             }
 
-            float nextMoveMark = Minimax(nextMoveDepth, boardNum + 1, alpha, beta);
+            float nextMoveMark = Minimax(nextMoveDepth, boardNum + 1, alpha, beta, aISide);
 
             // White wants to maximize the evaluation,
             // while Black tries to minimize it.

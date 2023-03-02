@@ -99,19 +99,22 @@ public partial class CheckersAI {
         for (int x = 0; x < board.Size; x++) {
             for (int y = 0; y < board.Size; y++) {
                 if (GameMechanics.IsMan(board[x, y])) {
-                    if (GameMechanics.Side(board[x, y]) == player) {
-                        // We add points for our pieces...
-                        evaluation += EvaluatePiecePosition(board, player, x, y);
-                    }
-                    else {
-                        // ...and subtract points for enemy pieces.
-                        evaluation -= EvaluatePiecePosition(board, opponent, x, y) * aggr;
-                    }
+                    // We add points for white pieces...
+                    if (GameMechanics.Side(board[x, y]) == Player.White)
+                        evaluation += EvaluatePiecePosition(board, Player.White, x, y) * 
+                                  (player == Player.White ? 1 : aggr);
+                    // ...and subtract points for black pieces.
+                    else
+                        evaluation -= EvaluatePiecePosition(board, Player.Black, x, y) * 
+                                  (player == Player.Black ? 1 : aggr);
                 }
                 else if (GameMechanics.IsKing(board[x, y])) {
-                    if (GameMechanics.Side(board[x, y]) == player)
-                        evaluation += EvaluateKingPosition(board, x, y);
-                    else evaluation -= EvaluateKingPosition(board, x, y) * aggr;
+                    if (GameMechanics.Side(board[x, y]) == Player.White)
+                        evaluation += EvaluateKingPosition(board, x, y) * 
+                                      (player == Player.White ? 1 : aggr);
+                    else
+                        evaluation -= EvaluateKingPosition(board, x, y) * 
+                                      (player == Player.Black ? 1 : aggr);
                 }
             }
         }

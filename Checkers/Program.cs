@@ -106,8 +106,7 @@ namespace Checkers {
                         "Linda will knock all your pieces off the board faster than you notice it!",
                         4, 10),
                     new AIDescription("Craig", "Master", 
-                        "WARNING! Craig will put pressure on your processor and " +
-                        "can waste GBs of your RAM. Hovewer that\'s worth defeating you!",
+                        "Craig uses a lot of machine resources. Hovewer that\'s worth defeating you!",
                         5, 0.5F)
                 };
 

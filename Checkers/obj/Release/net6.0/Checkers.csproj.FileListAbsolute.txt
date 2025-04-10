@@ -1,0 +1,15 @@
+/home/user/RiderProjects/Checkers/Checkers/bin/Release/net6.0/Checkers
+/home/user/RiderProjects/Checkers/Checkers/bin/Release/net6.0/Checkers.deps.json
+/home/user/RiderProjects/Checkers/Checkers/bin/Release/net6.0/Checkers.runtimeconfig.json
+/home/user/RiderProjects/Checkers/Checkers/bin/Release/net6.0/Checkers.dll
+/home/user/RiderProjects/Checkers/Checkers/bin/Release/net6.0/Checkers.pdb
+/home/user/RiderProjects/Checkers/Checkers/obj/Release/net6.0/Checkers.csproj.AssemblyReference.cache
+/home/user/RiderProjects/Checkers/Checkers/obj/Release/net6.0/Checkers.GeneratedMSBuildEditorConfig.editorconfig
+/home/user/RiderProjects/Checkers/Checkers/obj/Release/net6.0/Checkers.AssemblyInfoInputs.cache
+/home/user/RiderProjects/Checkers/Checkers/obj/Release/net6.0/Checkers.AssemblyInfo.cs
+/home/user/RiderProjects/Checkers/Checkers/obj/Release/net6.0/Checkers.csproj.CoreCompileInputs.cache
+/home/user/RiderProjects/Checkers/Checkers/obj/Release/net6.0/Checkers.dll
+/home/user/RiderProjects/Checkers/Checkers/obj/Release/net6.0/refint/Checkers.dll
+/home/user/RiderProjects/Checkers/Checkers/obj/Release/net6.0/Checkers.pdb
+/home/user/RiderProjects/Checkers/Checkers/obj/Release/net6.0/Checkers.genruntimeconfig.cache
+/home/user/RiderProjects/Checkers/Checkers/obj/Release/net6.0/ref/Checkers.dll
